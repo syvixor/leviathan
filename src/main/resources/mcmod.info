@@ -1,0 +1,18 @@
+[
+  {
+    "modid": "leviathan",
+    "name": "Leviathan",
+    "description": "A lightweight client-side HUD mod for Minecraft 1.8.9 with a clean, customizable in-game overlay.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "https://github.com/syvixor/leviathan",
+    "authorList": [
+      "syvixor"
+    ],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "parent": "",
+    "useDependencyInformation": false
+  }
+]
