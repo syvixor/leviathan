@@ -91,15 +91,19 @@ public final class HudContent {
     /** Shown in the config screen when the player wears no armor. */
     public static List<HudBox.Line> sampleArmorLines() {
         List<HudBox.Line> lines = new ArrayList<HudBox.Line>();
-        lines.add(HudBox.Line.withItem("363/363",
-                new ItemStack(Items.diamond_helmet)));
-        lines.add(HudBox.Line.withItem("528/528",
-                new ItemStack(Items.diamond_chestplate)));
-        lines.add(HudBox.Line.withItem("495/495",
-                new ItemStack(Items.diamond_leggings)));
-        lines.add(HudBox.Line.withItem("429/429",
-                new ItemStack(Items.diamond_boots)));
+        lines.add(HudBox.Line.withItem("363/363", damagedSample(Items.diamond_helmet, 0)));
+        lines.add(HudBox.Line.withItem("264/528", damagedSample(Items.diamond_chestplate, 264)));
+        lines.add(HudBox.Line.withItem("495/495", damagedSample(Items.diamond_leggings, 0)));
+        lines.add(HudBox.Line.withItem("120/429", damagedSample(Items.diamond_boots, 309)));
         return lines;
+    }
+
+    private static ItemStack damagedSample(net.minecraft.item.Item item, int damage) {
+        ItemStack stack = new ItemStack(item);
+        if (damage > 0) {
+            stack.setItemDamage(damage);
+        }
+        return stack;
     }
 
     private static String effectLabel(PotionEffect effect) {

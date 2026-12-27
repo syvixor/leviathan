@@ -149,13 +149,52 @@ public final class HudBox {
         return MARGIN + 2 * (height(font) + STACK_GAP);
     }
 
+    public static int scaledWidth(int width, float scale) {
+        return Math.max(1, Math.round(width * scale));
+    }
+
+    public static int scaledHeight(int height, float scale) {
+        return Math.max(1, Math.round(height * scale));
+    }
+
     public static void draw(FontRenderer font, String label, String value, int x, int y, boolean backgroundEnabled) {
-        drawBackground(x, y, width(font, label, value), height(font), backgroundEnabled);
-        drawLine(font, label, value, x + PADDING_X, y + PADDING_Y);
+        draw(font, label, value, x, y, backgroundEnabled, 1.0F);
     }
 
     public static void draw(FontRenderer font, List<Line> lines, int x, int y, boolean backgroundEnabled) {
-        drawBackground(x, y, width(font, lines), height(font, lines), backgroundEnabled);
+        draw(font, lines, x, y, backgroundEnabled, 1.0F);
+    }
+
+    public static void draw(FontRenderer font, String label, String value, int x, int y,
+                            boolean backgroundEnabled, float scale) {
+        int w = width(font, label, value);
+        int h = height(font);
+        boolean scaled = Math.abs(scale - 1.0F) >= 0.001F;
+        if (scaled) {
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(x, y, 0.0F);
+            GlStateManager.scale(scale, scale, 1.0F);
+            GlStateManager.translate(-x, -y, 0.0F);
+        }
+        drawBackground(x, y, w, h, backgroundEnabled);
+        drawLine(font, label, value, x + PADDING_X, y + PADDING_Y);
+        if (scaled) {
+            GlStateManager.popMatrix();
+        }
+    }
+
+    public static void draw(FontRenderer font, List<Line> lines, int x, int y,
+                            boolean backgroundEnabled, float scale) {
+        int w = width(font, lines);
+        int h = height(font, lines);
+        boolean scaled = Math.abs(scale - 1.0F) >= 0.001F;
+        if (scaled) {
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(x, y, 0.0F);
+            GlStateManager.scale(scale, scale, 1.0F);
+            GlStateManager.translate(-x, -y, 0.0F);
+        }
+        drawBackground(x, y, w, h, backgroundEnabled);
 
         int leftX = x + PADDING_X;
         int rowY = y + PADDING_Y;
@@ -187,6 +226,9 @@ public final class HudBox {
             }
             rowY += rowHeight + LINE_GAP;
         }
+        if (scaled) {
+            GlStateManager.popMatrix();
+        }
     }
 
     private static void drawBackground(int x, int y, int width, int height, boolean enabled) {
@@ -210,9 +252,49 @@ public final class HudBox {
         RenderHelper.enableGUIStandardItemLighting();
         renderItem.renderItemAndEffectIntoGUI(stack, x, y);
         RenderHelper.disableStandardItemLighting();
+        drawDurabilityBar(stack, x, y);
 
         renderItem.zLevel = previousZLevel;
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private static void drawDurabilityBar(ItemStack stack, int x, int y) {
+        if (stack == null || !stack.isItemStackDamageable()) {
+            return;
+        }
+        int maxDamage = stack.getMaxDamage();
+        if (maxDamage <= 0) {
+            return;
+        }
+        int damage = stack.getItemDamage();
+        if (damage <= 0) {
+            return;
+        }
+
+        double health = (maxDamage - damage) / (double) maxDamage;
+        int barWidth = (int) Math.round(13.0D * health);
+        int barColor = getDurabilityColor(health);
+
+        GlStateManager.disableLighting();
+        GlStateManager.disableDepth();
+        GlStateManager.disableTexture2D();
+        GlStateManager.disableAlpha();
+        GlStateManager.disableBlend();
+        // Vanilla-like durability bar, centered under the 16px icon.
+        int barX = x + 1;
+        Gui.drawRect(barX, y + 13, barX + 13, y + 15, 0xFF000000);
+        Gui.drawRect(barX, y + 13, barX + barWidth, y + 14, barColor);
+        GlStateManager.enableAlpha();
+        GlStateManager.enableTexture2D();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private static int getDurabilityColor(double health) {
+        // Green -> red like vanilla.
+        float h = (float) Math.max(0.0D, Math.min(1.0D, health));
+        int r = (int) (255.0F * (1.0F - h));
+        int g = (int) (255.0F * h);
+        return 0xFF000000 | (r << 16) | (g << 8);
     }
 
     private static void drawEffectIcon(PotionEffect effect, int x, int y) {

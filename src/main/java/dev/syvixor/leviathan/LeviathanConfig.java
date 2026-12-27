@@ -21,7 +21,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class LeviathanConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final int CURRENT_CONFIG_VERSION = 1;
+    private static final int CURRENT_CONFIG_VERSION = 2;
     private static File file;
 
     public boolean fpsEnabled = true;
@@ -42,6 +42,16 @@ public class LeviathanConfig {
 
     /** Global HUD visibility, toggled with the Toggle HUD keybind. */
     public boolean hudVisible = true;
+
+    /** Check GitHub for newer Leviathan versions once per launch. */
+    public boolean updateCheckerEnabled = true;
+
+    /** Per-element HUD scale. 1.0 is default. */
+    public float fpsScale = 1.0F;
+    public float cpsScale = 1.0F;
+    public float pingScale = 1.0F;
+    public float effectsScale = 1.0F;
+    public float armorScale = 1.0F;
 
     /** Used to migrate older config files when defaults change. */
     public int configVersion = 0;
@@ -85,15 +95,23 @@ public class LeviathanConfig {
         config.armorY = clamp01(config.armorY);
         config.pingX = clamp01(config.pingX);
         config.pingY = clamp01(config.pingY);
-        if (config.configVersion < CURRENT_CONFIG_VERSION) {
+        config.fpsScale = clampScale(config.fpsScale);
+        config.cpsScale = clampScale(config.cpsScale);
+        config.pingScale = clampScale(config.pingScale);
+        config.effectsScale = clampScale(config.effectsScale);
+        config.armorScale = clampScale(config.armorScale);
+        if (config.configVersion < 1) {
             // Older configs predate background toggles (or used the old all-on
             // defaults); switch them to the new default of effects-only.
             config.fpsBackgroundEnabled = false;
             config.cpsBackgroundEnabled = false;
             config.effectsBackgroundEnabled = true;
             config.armorBackgroundEnabled = false;
-            config.configVersion = CURRENT_CONFIG_VERSION;
         }
+        if (config.configVersion < 2) {
+            config.updateCheckerEnabled = true;
+        }
+        config.configVersion = CURRENT_CONFIG_VERSION;
         config.save();
         return config;
     }
@@ -126,6 +144,11 @@ public class LeviathanConfig {
         armorY = 1.0D;
         pingX = null;
         pingY = null;
+        fpsScale = 1.0F;
+        cpsScale = 1.0F;
+        pingScale = 1.0F;
+        effectsScale = 1.0F;
+        armorScale = 1.0F;
         save();
     }
 
@@ -134,5 +157,12 @@ public class LeviathanConfig {
             return null;
         }
         return Math.max(0.0D, Math.min(1.0D, value));
+    }
+
+    private static float clampScale(float value) {
+        if (Float.isNaN(value) || Float.isInfinite(value)) {
+            return 1.0F;
+        }
+        return Math.max(1.0F, Math.min(2.5F, value));
     }
 }

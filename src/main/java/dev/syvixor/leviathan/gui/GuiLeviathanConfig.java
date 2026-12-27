@@ -15,9 +15,9 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Vanilla-styled configuration screen. Buttons toggle the HUD elements and
- * their backgrounds, an Author button shows the author prompt, and the
- * preview boxes can be dragged anywhere on the screen to reposition them.
+ * Vanilla-styled configuration screen. Buttons toggle HUD elements,
+ * backgrounds, and per-element size. Preview boxes can be dragged to
+ * reposition them.
  */
 public class GuiLeviathanConfig extends GuiScreen {
     private static final int BUTTON_FPS = 0;
@@ -33,9 +33,16 @@ public class GuiLeviathanConfig extends GuiScreen {
     private static final int BUTTON_AUTHOR = 10;
     private static final int BUTTON_PING = 11;
     private static final int BUTTON_PING_BG = 12;
+    private static final int BUTTON_UPDATE_CHECK = 13;
+    private static final int BUTTON_FPS_SIZE = 14;
+    private static final int BUTTON_CPS_SIZE = 15;
+    private static final int BUTTON_EFFECTS_SIZE = 16;
+    private static final int BUTTON_ARMOR_SIZE = 17;
+    private static final int BUTTON_PING_SIZE = 18;
 
     private static final int OUTLINE_IDLE = 0x66FFFFFF;
     private static final int OUTLINE_ACTIVE = 0xFFFFFF00;
+    private static final float[] SIZE_STEPS = {1.0F, 1.25F, 1.5F, 1.75F, 2.0F, 2.5F};
 
     private enum DragTarget {
         NONE, FPS, CPS, PING, EFFECTS, ARMOR
@@ -52,6 +59,13 @@ public class GuiLeviathanConfig extends GuiScreen {
     private GuiButton pingBackgroundButton;
     private GuiButton effectsBackgroundButton;
     private GuiButton armorBackgroundButton;
+    private GuiButton fpsSizeButton;
+    private GuiButton cpsSizeButton;
+    private GuiButton pingSizeButton;
+    private GuiButton effectsSizeButton;
+    private GuiButton armorSizeButton;
+    private GuiButton updateCheckerButton;
+
     private DragTarget dragging = DragTarget.NONE;
     private int dragOffsetX;
     private int dragOffsetY;
@@ -69,44 +83,73 @@ public class GuiLeviathanConfig extends GuiScreen {
     public void initGui() {
         this.buttonList.clear();
         this.dragging = DragTarget.NONE;
-        int center = this.width / 2;
+        int left = this.width / 2 - 155;
+        int right = this.width / 2 + 5;
+        int w = 100;
+        int h = 20;
+        int gap = 5;
+        int b1 = left;
+        int b2 = left + w + gap;
+        int b3 = left + (w + gap) * 2;
+        int y = 20;
+        int row = 22;
 
-        this.fpsButton = new GuiButton(BUTTON_FPS, center - 155, 20, 150, 20, fpsButtonText());
-        this.cpsButton = new GuiButton(BUTTON_CPS, center + 5, 20, 150, 20, cpsButtonText());
-        this.effectsButton = new GuiButton(BUTTON_EFFECTS, center - 155, 66, 150, 20, effectsButtonText());
-        this.armorButton = new GuiButton(BUTTON_ARMOR, center + 5, 66, 150, 20, armorButtonText());
-        this.pingButton = new GuiButton(BUTTON_PING, center - 75, 112, 150, 20, pingButtonText());
+        this.fpsButton = new GuiButton(BUTTON_FPS, b1, y, w, h, fpsButtonText());
+        this.fpsBackgroundButton = new GuiButton(BUTTON_FPS_BG, b2, y, w, h, backgroundButtonText(Leviathan.config.fpsBackgroundEnabled));
+        this.fpsSizeButton = new GuiButton(BUTTON_FPS_SIZE, b3, y, w, h, sizeButtonText(Leviathan.config.fpsScale));
+        y += row;
 
-        this.fpsBackgroundButton = new GuiButton(BUTTON_FPS_BG, center - 155, 41, 150, 20,
-                backgroundButtonText(Leviathan.config.fpsBackgroundEnabled));
-        this.cpsBackgroundButton = new GuiButton(BUTTON_CPS_BG, center + 5, 41, 150, 20,
-                backgroundButtonText(Leviathan.config.cpsBackgroundEnabled));
-        this.effectsBackgroundButton = new GuiButton(BUTTON_EFFECTS_BG, center - 155, 87, 150, 20,
-                backgroundButtonText(Leviathan.config.effectsBackgroundEnabled));
-        this.armorBackgroundButton = new GuiButton(BUTTON_ARMOR_BG, center + 5, 87, 150, 20,
-                backgroundButtonText(Leviathan.config.armorBackgroundEnabled));
-        this.pingBackgroundButton = new GuiButton(BUTTON_PING_BG, center - 75, 133, 150, 20,
-                backgroundButtonText(Leviathan.config.pingBackgroundEnabled));
+        this.cpsButton = new GuiButton(BUTTON_CPS, b1, y, w, h, cpsButtonText());
+        this.cpsBackgroundButton = new GuiButton(BUTTON_CPS_BG, b2, y, w, h, backgroundButtonText(Leviathan.config.cpsBackgroundEnabled));
+        this.cpsSizeButton = new GuiButton(BUTTON_CPS_SIZE, b3, y, w, h, sizeButtonText(Leviathan.config.cpsScale));
+        y += row;
 
+        this.pingButton = new GuiButton(BUTTON_PING, b1, y, w, h, pingButtonText());
+        this.pingBackgroundButton = new GuiButton(BUTTON_PING_BG, b2, y, w, h, backgroundButtonText(Leviathan.config.pingBackgroundEnabled));
+        this.pingSizeButton = new GuiButton(BUTTON_PING_SIZE, b3, y, w, h, sizeButtonText(Leviathan.config.pingScale));
+        y += row;
+
+        this.effectsButton = new GuiButton(BUTTON_EFFECTS, b1, y, w, h, effectsButtonText());
+        this.effectsBackgroundButton = new GuiButton(BUTTON_EFFECTS_BG, b2, y, w, h, backgroundButtonText(Leviathan.config.effectsBackgroundEnabled));
+        this.effectsSizeButton = new GuiButton(BUTTON_EFFECTS_SIZE, b3, y, w, h, sizeButtonText(Leviathan.config.effectsScale));
+        y += row;
+
+        this.armorButton = new GuiButton(BUTTON_ARMOR, b1, y, w, h, armorButtonText());
+        this.armorBackgroundButton = new GuiButton(BUTTON_ARMOR_BG, b2, y, w, h, backgroundButtonText(Leviathan.config.armorBackgroundEnabled));
+        this.armorSizeButton = new GuiButton(BUTTON_ARMOR_SIZE, b3, y, w, h, sizeButtonText(Leviathan.config.armorScale));
+        y += row + 6;
+
+        // One feature/control on a row = left; two = left/right.
         this.buttonList.add(this.fpsButton);
-        this.buttonList.add(this.cpsButton);
         this.buttonList.add(this.fpsBackgroundButton);
+        this.buttonList.add(this.fpsSizeButton);
+        this.buttonList.add(this.cpsButton);
         this.buttonList.add(this.cpsBackgroundButton);
-        this.buttonList.add(this.effectsButton);
-        this.buttonList.add(this.armorButton);
-        this.buttonList.add(this.effectsBackgroundButton);
-        this.buttonList.add(this.armorBackgroundButton);
+        this.buttonList.add(this.cpsSizeButton);
         this.buttonList.add(this.pingButton);
         this.buttonList.add(this.pingBackgroundButton);
-        this.buttonList.add(new GuiButton(BUTTON_RESET, center - 155, 160, 150, 20, "Reset Positions"));
-        this.buttonList.add(new GuiButton(BUTTON_AUTHOR, center + 5, 160, 150, 20, "Author"));
-        this.buttonList.add(new GuiButton(BUTTON_DONE, center - 100, this.height - 28, 200, 20, "Done"));
+        this.buttonList.add(this.pingSizeButton);
+        this.buttonList.add(this.effectsButton);
+        this.buttonList.add(this.effectsBackgroundButton);
+        this.buttonList.add(this.effectsSizeButton);
+        this.buttonList.add(this.armorButton);
+        this.buttonList.add(this.armorBackgroundButton);
+        this.buttonList.add(this.armorSizeButton);
+
+        this.buttonList.add(new GuiButton(BUTTON_RESET, left, y, 150, 20, "Reset Positions"));
+        this.buttonList.add(new GuiButton(BUTTON_AUTHOR, right, y, 150, 20, "Author"));
+        y += 24;
+
+        this.updateCheckerButton = new GuiButton(BUTTON_UPDATE_CHECK, left, y, 150, 20, updateCheckerButtonText());
+        this.buttonList.add(this.updateCheckerButton);
+
+        this.buttonList.add(new GuiButton(BUTTON_DONE, this.width / 2 - 100, this.height - 28, 200, 20, "Done"));
     }
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         this.drawDefaultBackground();
-        this.drawCenteredString(this.fontRendererObj, "Leviathan Settings", this.width / 2, 10, 0xFFFFFF);
+        this.drawCenteredString(this.fontRendererObj, "Leviathan Settings", this.width / 2, 8, 0xFFFFFF);
         super.drawScreen(mouseX, mouseY, partialTicks);
         this.drawPreview(mouseX, mouseY);
     }
@@ -127,35 +170,35 @@ public class GuiLeviathanConfig extends GuiScreen {
         if (config.fpsEnabled) {
             Rect fps = this.fpsRect();
             HudBox.draw(font, HudOverlay.FPS_LABEL, Integer.toString(Minecraft.getDebugFPS()),
-                    fps.x, fps.y, config.fpsBackgroundEnabled);
+                    fps.x, fps.y, config.fpsBackgroundEnabled, config.fpsScale);
             this.highlight(fps, DragTarget.FPS, mouseX, mouseY);
         }
 
         if (config.cpsEnabled) {
             Rect cps = this.cpsRect();
             HudBox.draw(font, HudOverlay.CPS_LABEL, Integer.toString(HudOverlay.getLeftCps()),
-                    cps.x, cps.y, config.cpsBackgroundEnabled);
+                    cps.x, cps.y, config.cpsBackgroundEnabled, config.cpsScale);
             this.highlight(cps, DragTarget.CPS, mouseX, mouseY);
         }
 
         if (config.pingEnabled) {
             Rect ping = this.pingRect();
             HudBox.draw(font, HudOverlay.PING_LABEL, HudOverlay.getPing() + "ms",
-                    ping.x, ping.y, config.pingBackgroundEnabled);
+                    ping.x, ping.y, config.pingBackgroundEnabled, config.pingScale);
             this.highlight(ping, DragTarget.PING, mouseX, mouseY);
         }
 
         if (config.effectsEnabled) {
             List<HudBox.Line> effects = this.previewEffects();
             Rect effectsRect = this.effectsRect(effects);
-            HudBox.draw(font, effects, effectsRect.x, effectsRect.y, config.effectsBackgroundEnabled);
+            HudBox.draw(font, effects, effectsRect.x, effectsRect.y, config.effectsBackgroundEnabled, config.effectsScale);
             this.highlight(effectsRect, DragTarget.EFFECTS, mouseX, mouseY);
         }
 
         if (config.armorEnabled) {
             List<HudBox.Line> armor = this.previewArmor();
             Rect armorRect = this.armorRect(armor);
-            HudBox.draw(font, armor, armorRect.x, armorRect.y, config.armorBackgroundEnabled);
+            HudBox.draw(font, armor, armorRect.x, armorRect.y, config.armorBackgroundEnabled, config.armorScale);
             this.highlight(armorRect, DragTarget.ARMOR, mouseX, mouseY);
         }
     }
@@ -168,30 +211,18 @@ public class GuiLeviathanConfig extends GuiScreen {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         if (mouseButton == 0 && Leviathan.config != null) {
-            if (Leviathan.config.fpsEnabled && this.startDrag(DragTarget.FPS, this.fpsRect(), mouseX, mouseY)) {
-                return;
-            }
-            if (Leviathan.config.cpsEnabled && this.startDrag(DragTarget.CPS, this.cpsRect(), mouseX, mouseY)) {
-                return;
-            }
-            if (Leviathan.config.pingEnabled && this.startDrag(DragTarget.PING, this.pingRect(), mouseX, mouseY)) {
-                return;
-            }
-            if (Leviathan.config.effectsEnabled
-                    && this.startDrag(DragTarget.EFFECTS, this.effectsRect(this.previewEffects()), mouseX, mouseY)) {
-                return;
-            }
-            if (Leviathan.config.armorEnabled
-                    && this.startDrag(DragTarget.ARMOR, this.armorRect(this.previewArmor()), mouseX, mouseY)) {
-                return;
-            }
+            if (this.tryBeginDrag(DragTarget.FPS, this.fpsRect(), Leviathan.config.fpsEnabled, mouseX, mouseY)) return;
+            if (this.tryBeginDrag(DragTarget.CPS, this.cpsRect(), Leviathan.config.cpsEnabled, mouseX, mouseY)) return;
+            if (this.tryBeginDrag(DragTarget.PING, this.pingRect(), Leviathan.config.pingEnabled, mouseX, mouseY)) return;
+            if (this.tryBeginDrag(DragTarget.EFFECTS, this.effectsRect(this.previewEffects()), Leviathan.config.effectsEnabled, mouseX, mouseY)) return;
+            if (this.tryBeginDrag(DragTarget.ARMOR, this.armorRect(this.previewArmor()), Leviathan.config.armorEnabled, mouseX, mouseY)) return;
         }
 
         super.mouseClicked(mouseX, mouseY, mouseButton);
     }
 
-    private boolean startDrag(DragTarget target, Rect rect, int mouseX, int mouseY) {
-        if (!rect.contains(mouseX, mouseY)) {
+    private boolean tryBeginDrag(DragTarget target, Rect rect, boolean enabled, int mouseX, int mouseY) {
+        if (!enabled || !rect.contains(mouseX, mouseY)) {
             return false;
         }
         this.dragging = target;
@@ -230,48 +261,58 @@ public class GuiLeviathanConfig extends GuiScreen {
         if (button == this.fpsButton) {
             config.fpsEnabled = !config.fpsEnabled;
             this.fpsButton.displayString = fpsButtonText();
-            config.save();
         } else if (button == this.cpsButton) {
             config.cpsEnabled = !config.cpsEnabled;
             this.cpsButton.displayString = cpsButtonText();
-            config.save();
         } else if (button == this.effectsButton) {
             config.effectsEnabled = !config.effectsEnabled;
             this.effectsButton.displayString = effectsButtonText();
-            config.save();
         } else if (button == this.armorButton) {
             config.armorEnabled = !config.armorEnabled;
             this.armorButton.displayString = armorButtonText();
-            config.save();
         } else if (button == this.pingButton) {
             config.pingEnabled = !config.pingEnabled;
             this.pingButton.displayString = pingButtonText();
-            config.save();
         } else if (button == this.fpsBackgroundButton) {
             config.fpsBackgroundEnabled = !config.fpsBackgroundEnabled;
             this.fpsBackgroundButton.displayString = backgroundButtonText(config.fpsBackgroundEnabled);
-            config.save();
         } else if (button == this.cpsBackgroundButton) {
             config.cpsBackgroundEnabled = !config.cpsBackgroundEnabled;
             this.cpsBackgroundButton.displayString = backgroundButtonText(config.cpsBackgroundEnabled);
-            config.save();
         } else if (button == this.effectsBackgroundButton) {
             config.effectsBackgroundEnabled = !config.effectsBackgroundEnabled;
             this.effectsBackgroundButton.displayString = backgroundButtonText(config.effectsBackgroundEnabled);
-            config.save();
         } else if (button == this.armorBackgroundButton) {
             config.armorBackgroundEnabled = !config.armorBackgroundEnabled;
             this.armorBackgroundButton.displayString = backgroundButtonText(config.armorBackgroundEnabled);
-            config.save();
         } else if (button == this.pingBackgroundButton) {
             config.pingBackgroundEnabled = !config.pingBackgroundEnabled;
             this.pingBackgroundButton.displayString = backgroundButtonText(config.pingBackgroundEnabled);
-            config.save();
+        } else if (button == this.fpsSizeButton) {
+            config.fpsScale = nextSize(config.fpsScale);
+            this.fpsSizeButton.displayString = sizeButtonText(config.fpsScale);
+        } else if (button == this.cpsSizeButton) {
+            config.cpsScale = nextSize(config.cpsScale);
+            this.cpsSizeButton.displayString = sizeButtonText(config.cpsScale);
+        } else if (button == this.pingSizeButton) {
+            config.pingScale = nextSize(config.pingScale);
+            this.pingSizeButton.displayString = sizeButtonText(config.pingScale);
+        } else if (button == this.effectsSizeButton) {
+            config.effectsScale = nextSize(config.effectsScale);
+            this.effectsSizeButton.displayString = sizeButtonText(config.effectsScale);
+        } else if (button == this.armorSizeButton) {
+            config.armorScale = nextSize(config.armorScale);
+            this.armorSizeButton.displayString = sizeButtonText(config.armorScale);
         } else if (button.id == BUTTON_RESET) {
             config.resetPositions();
+            this.syncSizeButtons();
         } else if (button.id == BUTTON_AUTHOR) {
             config.save();
             this.mc.displayGuiScreen(new GuiAuthorPrompt(this));
+            return;
+        } else if (button == this.updateCheckerButton) {
+            config.updateCheckerEnabled = !config.updateCheckerEnabled;
+            this.updateCheckerButton.displayString = updateCheckerButtonText();
         } else if (button.id == BUTTON_DONE) {
             config.save();
             if (this.parentScreen != null) {
@@ -282,7 +323,12 @@ public class GuiLeviathanConfig extends GuiScreen {
                     this.mc.setIngameFocus();
                 }
             }
+            return;
+        } else {
+            return;
         }
+
+        config.save();
     }
 
     @Override
@@ -293,8 +339,17 @@ public class GuiLeviathanConfig extends GuiScreen {
         super.onGuiClosed();
     }
 
+    private void syncSizeButtons() {
+        LeviathanConfig config = Leviathan.config;
+        this.fpsSizeButton.displayString = sizeButtonText(config.fpsScale);
+        this.cpsSizeButton.displayString = sizeButtonText(config.cpsScale);
+        this.pingSizeButton.displayString = sizeButtonText(config.pingScale);
+        this.effectsSizeButton.displayString = sizeButtonText(config.effectsScale);
+        this.armorSizeButton.displayString = sizeButtonText(config.armorScale);
+    }
+
     private void applyDrag(int mouseX, int mouseY) {
-        Rect rect = this.currentDragRect();
+        Rect rect = this.currentRect(this.dragging);
         if (rect == null) {
             return;
         }
@@ -303,36 +358,11 @@ public class GuiLeviathanConfig extends GuiScreen {
         int y = HudBox.clampY(mouseY - this.dragOffsetY, this.height, rect.h);
         double normalizedX = HudBox.normalizeX(x, this.width, rect.w);
         double normalizedY = HudBox.normalizeY(y, this.height, rect.h);
-
-        LeviathanConfig config = Leviathan.config;
-        switch (this.dragging) {
-            case FPS:
-                config.fpsX = normalizedX;
-                config.fpsY = normalizedY;
-                break;
-            case CPS:
-                config.cpsX = normalizedX;
-                config.cpsY = normalizedY;
-                break;
-            case PING:
-                config.pingX = normalizedX;
-                config.pingY = normalizedY;
-                break;
-            case EFFECTS:
-                config.effectsX = normalizedX;
-                config.effectsY = normalizedY;
-                break;
-            case ARMOR:
-                config.armorX = normalizedX;
-                config.armorY = normalizedY;
-                break;
-            default:
-                break;
-        }
+        this.setPosition(this.dragging, normalizedX, normalizedY);
     }
 
-    private Rect currentDragRect() {
-        switch (this.dragging) {
+    private Rect currentRect(DragTarget target) {
+        switch (target) {
             case FPS:
                 return this.fpsRect();
             case CPS:
@@ -348,6 +378,34 @@ public class GuiLeviathanConfig extends GuiScreen {
         }
     }
 
+    private void setPosition(DragTarget target, double x, double y) {
+        LeviathanConfig config = Leviathan.config;
+        switch (target) {
+            case FPS:
+                config.fpsX = x;
+                config.fpsY = y;
+                break;
+            case CPS:
+                config.cpsX = x;
+                config.cpsY = y;
+                break;
+            case PING:
+                config.pingX = x;
+                config.pingY = y;
+                break;
+            case EFFECTS:
+                config.effectsX = x;
+                config.effectsY = y;
+                break;
+            case ARMOR:
+                config.armorX = x;
+                config.armorY = y;
+                break;
+            default:
+                break;
+        }
+    }
+
     private List<HudBox.Line> previewEffects() {
         List<HudBox.Line> lines = HudContent.effectLines(this.mc);
         return lines.isEmpty() ? HudContent.sampleEffectLines() : lines;
@@ -360,48 +418,74 @@ public class GuiLeviathanConfig extends GuiScreen {
 
     private Rect fpsRect() {
         String value = Integer.toString(Minecraft.getDebugFPS());
-        int boxWidth = HudBox.width(this.fontRendererObj, HudOverlay.FPS_LABEL, value);
-        int boxHeight = HudBox.height(this.fontRendererObj);
-        int x = HudBox.resolveX(Leviathan.config.fpsX, this.width, boxWidth, HudBox.MARGIN);
-        int y = HudBox.resolveY(Leviathan.config.fpsY, this.height, boxHeight, HudBox.MARGIN);
-        return new Rect(x, y, boxWidth, boxHeight);
+        int baseWidth = HudBox.width(this.fontRendererObj, HudOverlay.FPS_LABEL, value);
+        int baseHeight = HudBox.height(this.fontRendererObj);
+        return this.rectFor(Leviathan.config.fpsScale, baseWidth, baseHeight,
+                Leviathan.config.fpsX, Leviathan.config.fpsY, HudBox.MARGIN, HudBox.MARGIN);
     }
 
     private Rect cpsRect() {
         String value = Integer.toString(HudOverlay.getLeftCps());
-        int boxWidth = HudBox.width(this.fontRendererObj, HudOverlay.CPS_LABEL, value);
-        int boxHeight = HudBox.height(this.fontRendererObj);
-        int x = HudBox.resolveX(Leviathan.config.cpsX, this.width, boxWidth, HudBox.MARGIN);
-        int y = HudBox.resolveY(Leviathan.config.cpsY, this.height, boxHeight, HudBox.defaultCpsY(this.fontRendererObj));
-        return new Rect(x, y, boxWidth, boxHeight);
+        int baseWidth = HudBox.width(this.fontRendererObj, HudOverlay.CPS_LABEL, value);
+        int baseHeight = HudBox.height(this.fontRendererObj);
+        return this.rectFor(Leviathan.config.cpsScale, baseWidth, baseHeight,
+                Leviathan.config.cpsX, Leviathan.config.cpsY, HudBox.MARGIN, HudBox.defaultCpsY(this.fontRendererObj));
     }
 
     private Rect pingRect() {
         String value = HudOverlay.getPing() + "ms";
-        int boxWidth = HudBox.width(this.fontRendererObj, HudOverlay.PING_LABEL, value);
-        int boxHeight = HudBox.height(this.fontRendererObj);
-        int x = HudBox.resolveX(Leviathan.config.pingX, this.width, boxWidth, HudBox.MARGIN);
-        int y = HudBox.resolveY(Leviathan.config.pingY, this.height, boxHeight, HudBox.defaultPingY(this.fontRendererObj));
-        return new Rect(x, y, boxWidth, boxHeight);
+        int baseWidth = HudBox.width(this.fontRendererObj, HudOverlay.PING_LABEL, value);
+        int baseHeight = HudBox.height(this.fontRendererObj);
+        return this.rectFor(Leviathan.config.pingScale, baseWidth, baseHeight,
+                Leviathan.config.pingX, Leviathan.config.pingY, HudBox.MARGIN, HudBox.defaultPingY(this.fontRendererObj));
     }
 
     private Rect effectsRect(List<HudBox.Line> lines) {
-        int boxWidth = HudBox.width(this.fontRendererObj, lines);
-        int boxHeight = HudBox.height(this.fontRendererObj, lines);
-        int defaultX = this.width - boxWidth - HudBox.MARGIN;
-        int x = HudBox.resolveX(Leviathan.config.effectsX, this.width, boxWidth, defaultX);
-        int y = HudBox.resolveY(Leviathan.config.effectsY, this.height, boxHeight, HudBox.MARGIN);
-        return new Rect(x, y, boxWidth, boxHeight);
+        int baseWidth = HudBox.width(this.fontRendererObj, lines);
+        int baseHeight = HudBox.height(this.fontRendererObj, lines);
+        int defaultX = this.width - HudBox.scaledWidth(baseWidth, Leviathan.config.effectsScale) - HudBox.MARGIN;
+        return this.rectFor(Leviathan.config.effectsScale, baseWidth, baseHeight,
+                Leviathan.config.effectsX, Leviathan.config.effectsY, defaultX, HudBox.MARGIN);
     }
 
     private Rect armorRect(List<HudBox.Line> lines) {
-        int boxWidth = HudBox.width(this.fontRendererObj, lines);
-        int boxHeight = HudBox.height(this.fontRendererObj, lines);
-        int defaultX = this.width - boxWidth - HudBox.MARGIN;
-        int defaultY = this.height - boxHeight - HudBox.MARGIN;
-        int x = HudBox.resolveX(Leviathan.config.armorX, this.width, boxWidth, defaultX);
-        int y = HudBox.resolveY(Leviathan.config.armorY, this.height, boxHeight, defaultY);
-        return new Rect(x, y, boxWidth, boxHeight);
+        int baseWidth = HudBox.width(this.fontRendererObj, lines);
+        int baseHeight = HudBox.height(this.fontRendererObj, lines);
+        int sw = HudBox.scaledWidth(baseWidth, Leviathan.config.armorScale);
+        int sh = HudBox.scaledHeight(baseHeight, Leviathan.config.armorScale);
+        int defaultX = this.width - sw - HudBox.MARGIN;
+        int defaultY = this.height - sh - HudBox.MARGIN;
+        return this.rectFor(Leviathan.config.armorScale, baseWidth, baseHeight,
+                Leviathan.config.armorX, Leviathan.config.armorY, defaultX, defaultY);
+    }
+
+    private Rect rectFor(float scale, int baseWidth, int baseHeight,
+                         Double normalizedX, Double normalizedY, int defaultX, int defaultY) {
+        int w = HudBox.scaledWidth(baseWidth, scale);
+        int h = HudBox.scaledHeight(baseHeight, scale);
+        int x = HudBox.resolveX(normalizedX, this.width, w, defaultX);
+        int y = HudBox.resolveY(normalizedY, this.height, h, defaultY);
+        return new Rect(x, y, w, h);
+    }
+
+    private static float nextSize(float current) {
+        for (int i = 0; i < SIZE_STEPS.length; i++) {
+            if (Math.abs(current - SIZE_STEPS[i]) < 0.01F) {
+                return SIZE_STEPS[(i + 1) % SIZE_STEPS.length];
+            }
+        }
+        // Snap unknown/legacy values to the next step up.
+        for (float step : SIZE_STEPS) {
+            if (step > current + 0.01F) {
+                return step;
+            }
+        }
+        return SIZE_STEPS[0];
+    }
+
+    private static String sizeButtonText(float scale) {
+        int percent = Math.round(scale * 100.0F);
+        return "Size " + percent + "%";
     }
 
     private String fpsButtonText() {
@@ -426,6 +510,10 @@ public class GuiLeviathanConfig extends GuiScreen {
 
     private static String backgroundButtonText(boolean enabled) {
         return "Background " + onOff(enabled);
+    }
+
+    private String updateCheckerButtonText() {
+        return "Update Check " + onOff(Leviathan.config.updateCheckerEnabled);
     }
 
     private static String onOff(boolean enabled) {

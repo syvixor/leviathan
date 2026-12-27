@@ -117,25 +117,31 @@ public class HudOverlay {
         if (config.fpsEnabled) {
             String value = Integer.toString(Minecraft.getDebugFPS());
             int boxWidth = HudBox.width(font, FPS_LABEL, value);
-            int x = HudBox.resolveX(config.fpsX, screenWidth, boxWidth, HudBox.MARGIN);
-            int y = HudBox.resolveY(config.fpsY, screenHeight, boxHeight, HudBox.MARGIN);
-            HudBox.draw(font, FPS_LABEL, value, x, y, config.fpsBackgroundEnabled);
+            int sw = HudBox.scaledWidth(boxWidth, config.fpsScale);
+            int sh = HudBox.scaledHeight(boxHeight, config.fpsScale);
+            int x = HudBox.resolveX(config.fpsX, screenWidth, sw, HudBox.MARGIN);
+            int y = HudBox.resolveY(config.fpsY, screenHeight, sh, HudBox.MARGIN);
+            HudBox.draw(font, FPS_LABEL, value, x, y, config.fpsBackgroundEnabled, config.fpsScale);
         }
 
         if (config.cpsEnabled) {
             String value = Integer.toString(getLeftCps());
             int boxWidth = HudBox.width(font, CPS_LABEL, value);
-            int x = HudBox.resolveX(config.cpsX, screenWidth, boxWidth, HudBox.MARGIN);
-            int y = HudBox.resolveY(config.cpsY, screenHeight, boxHeight, HudBox.defaultCpsY(font));
-            HudBox.draw(font, CPS_LABEL, value, x, y, config.cpsBackgroundEnabled);
+            int sw = HudBox.scaledWidth(boxWidth, config.cpsScale);
+            int sh = HudBox.scaledHeight(boxHeight, config.cpsScale);
+            int x = HudBox.resolveX(config.cpsX, screenWidth, sw, HudBox.MARGIN);
+            int y = HudBox.resolveY(config.cpsY, screenHeight, sh, HudBox.defaultCpsY(font));
+            HudBox.draw(font, CPS_LABEL, value, x, y, config.cpsBackgroundEnabled, config.cpsScale);
         }
 
         if (config.pingEnabled) {
             String value = getPing() + "ms";
             int boxWidth = HudBox.width(font, PING_LABEL, value);
-            int x = HudBox.resolveX(config.pingX, screenWidth, boxWidth, HudBox.MARGIN);
-            int y = HudBox.resolveY(config.pingY, screenHeight, boxHeight, HudBox.defaultPingY(font));
-            HudBox.draw(font, PING_LABEL, value, x, y, config.pingBackgroundEnabled);
+            int sw = HudBox.scaledWidth(boxWidth, config.pingScale);
+            int sh = HudBox.scaledHeight(boxHeight, config.pingScale);
+            int x = HudBox.resolveX(config.pingX, screenWidth, sw, HudBox.MARGIN);
+            int y = HudBox.resolveY(config.pingY, screenHeight, sh, HudBox.defaultPingY(font));
+            HudBox.draw(font, PING_LABEL, value, x, y, config.pingBackgroundEnabled, config.pingScale);
         }
 
         if (config.effectsEnabled) {
@@ -143,10 +149,12 @@ public class HudOverlay {
             if (!lines.isEmpty()) {
                 int boxWidth = HudBox.width(font, lines);
                 int boxHeightWithLines = HudBox.height(font, lines);
-                int defaultX = screenWidth - boxWidth - HudBox.MARGIN;
-                int x = HudBox.resolveX(config.effectsX, screenWidth, boxWidth, defaultX);
-                int y = HudBox.resolveY(config.effectsY, screenHeight, boxHeightWithLines, HudBox.MARGIN);
-                HudBox.draw(font, lines, x, y, config.effectsBackgroundEnabled);
+                int sw = HudBox.scaledWidth(boxWidth, config.effectsScale);
+                int sh = HudBox.scaledHeight(boxHeightWithLines, config.effectsScale);
+                int defaultX = screenWidth - sw - HudBox.MARGIN;
+                int x = HudBox.resolveX(config.effectsX, screenWidth, sw, defaultX);
+                int y = HudBox.resolveY(config.effectsY, screenHeight, sh, HudBox.MARGIN);
+                HudBox.draw(font, lines, x, y, config.effectsBackgroundEnabled, config.effectsScale);
             }
         }
 
@@ -155,11 +163,13 @@ public class HudOverlay {
             if (!lines.isEmpty()) {
                 int boxWidth = HudBox.width(font, lines);
                 int boxHeightWithLines = HudBox.height(font, lines);
-                int defaultX = screenWidth - boxWidth - HudBox.MARGIN;
-                int defaultY = screenHeight - boxHeightWithLines - HudBox.MARGIN;
-                int x = HudBox.resolveX(config.armorX, screenWidth, boxWidth, defaultX);
-                int y = HudBox.resolveY(config.armorY, screenHeight, boxHeightWithLines, defaultY);
-                HudBox.draw(font, lines, x, y, config.armorBackgroundEnabled);
+                int sw = HudBox.scaledWidth(boxWidth, config.armorScale);
+                int sh = HudBox.scaledHeight(boxHeightWithLines, config.armorScale);
+                int defaultX = screenWidth - sw - HudBox.MARGIN;
+                int defaultY = screenHeight - sh - HudBox.MARGIN;
+                int x = HudBox.resolveX(config.armorX, screenWidth, sw, defaultX);
+                int y = HudBox.resolveY(config.armorY, screenHeight, sh, defaultY);
+                HudBox.draw(font, lines, x, y, config.armorBackgroundEnabled, config.armorScale);
             }
         }
     }

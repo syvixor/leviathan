@@ -15,7 +15,7 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 public class Leviathan {
     public static final String MODID = "leviathan";
     public static final String NAME = "Leviathan";
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.1.0";
 
     public static LeviathanConfig config;
 
@@ -26,5 +26,11 @@ public class Leviathan {
         MinecraftForge.EVENT_BUS.register(new PauseMenuIntegration());
         ClientRegistry.registerKeyBinding(HudOverlay.OPEN_CONFIG);
         ClientRegistry.registerKeyBinding(HudOverlay.TOGGLE_HUD);
+
+        if (config.updateCheckerEnabled) {
+            UpdateChecker updateChecker = new UpdateChecker();
+            MinecraftForge.EVENT_BUS.register(updateChecker);
+            updateChecker.checkAsync();
+        }
     }
 }
