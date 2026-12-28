@@ -39,6 +39,16 @@ public class GuiLeviathanConfig extends GuiScreen {
     private static final int BUTTON_EFFECTS_SIZE = 16;
     private static final int BUTTON_ARMOR_SIZE = 17;
     private static final int BUTTON_PING_SIZE = 18;
+    private static final int BUTTON_FPS_MINUS = 19;
+    private static final int BUTTON_FPS_PLUS = 20;
+    private static final int BUTTON_CPS_MINUS = 21;
+    private static final int BUTTON_CPS_PLUS = 22;
+    private static final int BUTTON_PING_MINUS = 23;
+    private static final int BUTTON_PING_PLUS = 24;
+    private static final int BUTTON_EFFECTS_MINUS = 25;
+    private static final int BUTTON_EFFECTS_PLUS = 26;
+    private static final int BUTTON_ARMOR_MINUS = 27;
+    private static final int BUTTON_ARMOR_PLUS = 28;
 
     private static final int OUTLINE_IDLE = 0x66FFFFFF;
     private static final int OUTLINE_ACTIVE = 0xFFFFFF00;
@@ -64,6 +74,16 @@ public class GuiLeviathanConfig extends GuiScreen {
     private GuiButton pingSizeButton;
     private GuiButton effectsSizeButton;
     private GuiButton armorSizeButton;
+    private GuiButton fpsMinusButton;
+    private GuiButton fpsPlusButton;
+    private GuiButton cpsMinusButton;
+    private GuiButton cpsPlusButton;
+    private GuiButton pingMinusButton;
+    private GuiButton pingPlusButton;
+    private GuiButton effectsMinusButton;
+    private GuiButton effectsPlusButton;
+    private GuiButton armorMinusButton;
+    private GuiButton armorPlusButton;
     private GuiButton updateCheckerButton;
 
     private DragTarget dragging = DragTarget.NONE;
@@ -85,56 +105,85 @@ public class GuiLeviathanConfig extends GuiScreen {
         this.dragging = DragTarget.NONE;
         int left = this.width / 2 - 155;
         int right = this.width / 2 + 5;
-        int w = 100;
         int h = 20;
-        int gap = 5;
-        int b1 = left;
-        int b2 = left + w + gap;
-        int b3 = left + (w + gap) * 2;
-        int y = 20;
         int row = 22;
+        int toggleW = 98;
+        int bgW = 98;
+        int smallW = 20;
+        int sizeW = 66;
+        int gap = 2;
+        int b1 = left;
+        int b2 = b1 + toggleW + gap;
+        int bMinus = b2 + bgW + gap;
+        int bSize = bMinus + smallW + gap;
+        int bPlus = bSize + sizeW + gap;
+        int y = 20;
 
-        this.fpsButton = new GuiButton(BUTTON_FPS, b1, y, w, h, fpsButtonText());
-        this.fpsBackgroundButton = new GuiButton(BUTTON_FPS_BG, b2, y, w, h, backgroundButtonText(Leviathan.config.fpsBackgroundEnabled));
-        this.fpsSizeButton = new GuiButton(BUTTON_FPS_SIZE, b3, y, w, h, sizeButtonText(Leviathan.config.fpsScale));
+        this.fpsButton = new GuiButton(BUTTON_FPS, b1, y, toggleW, h, fpsButtonText());
+        this.fpsBackgroundButton = new GuiButton(BUTTON_FPS_BG, b2, y, bgW, h, backgroundButtonText(Leviathan.config.fpsBackgroundEnabled));
+        this.fpsMinusButton = new GuiButton(BUTTON_FPS_MINUS, bMinus, y, smallW, h, "-");
+        this.fpsSizeButton = new GuiButton(BUTTON_FPS_SIZE, bSize, y, sizeW, h, sizeButtonText(Leviathan.config.fpsScale));
+        this.fpsPlusButton = new GuiButton(BUTTON_FPS_PLUS, bPlus, y, smallW, h, "+");
         y += row;
 
-        this.cpsButton = new GuiButton(BUTTON_CPS, b1, y, w, h, cpsButtonText());
-        this.cpsBackgroundButton = new GuiButton(BUTTON_CPS_BG, b2, y, w, h, backgroundButtonText(Leviathan.config.cpsBackgroundEnabled));
-        this.cpsSizeButton = new GuiButton(BUTTON_CPS_SIZE, b3, y, w, h, sizeButtonText(Leviathan.config.cpsScale));
+        this.cpsButton = new GuiButton(BUTTON_CPS, b1, y, toggleW, h, cpsButtonText());
+        this.cpsBackgroundButton = new GuiButton(BUTTON_CPS_BG, b2, y, bgW, h, backgroundButtonText(Leviathan.config.cpsBackgroundEnabled));
+        this.cpsMinusButton = new GuiButton(BUTTON_CPS_MINUS, bMinus, y, smallW, h, "-");
+        this.cpsSizeButton = new GuiButton(BUTTON_CPS_SIZE, bSize, y, sizeW, h, sizeButtonText(Leviathan.config.cpsScale));
+        this.cpsPlusButton = new GuiButton(BUTTON_CPS_PLUS, bPlus, y, smallW, h, "+");
         y += row;
 
-        this.pingButton = new GuiButton(BUTTON_PING, b1, y, w, h, pingButtonText());
-        this.pingBackgroundButton = new GuiButton(BUTTON_PING_BG, b2, y, w, h, backgroundButtonText(Leviathan.config.pingBackgroundEnabled));
-        this.pingSizeButton = new GuiButton(BUTTON_PING_SIZE, b3, y, w, h, sizeButtonText(Leviathan.config.pingScale));
+        this.pingButton = new GuiButton(BUTTON_PING, b1, y, toggleW, h, pingButtonText());
+        this.pingBackgroundButton = new GuiButton(BUTTON_PING_BG, b2, y, bgW, h, backgroundButtonText(Leviathan.config.pingBackgroundEnabled));
+        this.pingMinusButton = new GuiButton(BUTTON_PING_MINUS, bMinus, y, smallW, h, "-");
+        this.pingSizeButton = new GuiButton(BUTTON_PING_SIZE, bSize, y, sizeW, h, sizeButtonText(Leviathan.config.pingScale));
+        this.pingPlusButton = new GuiButton(BUTTON_PING_PLUS, bPlus, y, smallW, h, "+");
         y += row;
 
-        this.effectsButton = new GuiButton(BUTTON_EFFECTS, b1, y, w, h, effectsButtonText());
-        this.effectsBackgroundButton = new GuiButton(BUTTON_EFFECTS_BG, b2, y, w, h, backgroundButtonText(Leviathan.config.effectsBackgroundEnabled));
-        this.effectsSizeButton = new GuiButton(BUTTON_EFFECTS_SIZE, b3, y, w, h, sizeButtonText(Leviathan.config.effectsScale));
+        this.effectsButton = new GuiButton(BUTTON_EFFECTS, b1, y, toggleW, h, effectsButtonText());
+        this.effectsBackgroundButton = new GuiButton(BUTTON_EFFECTS_BG, b2, y, bgW, h, backgroundButtonText(Leviathan.config.effectsBackgroundEnabled));
+        this.effectsMinusButton = new GuiButton(BUTTON_EFFECTS_MINUS, bMinus, y, smallW, h, "-");
+        this.effectsSizeButton = new GuiButton(BUTTON_EFFECTS_SIZE, bSize, y, sizeW, h, sizeButtonText(Leviathan.config.effectsScale));
+        this.effectsPlusButton = new GuiButton(BUTTON_EFFECTS_PLUS, bPlus, y, smallW, h, "+");
         y += row;
 
-        this.armorButton = new GuiButton(BUTTON_ARMOR, b1, y, w, h, armorButtonText());
-        this.armorBackgroundButton = new GuiButton(BUTTON_ARMOR_BG, b2, y, w, h, backgroundButtonText(Leviathan.config.armorBackgroundEnabled));
-        this.armorSizeButton = new GuiButton(BUTTON_ARMOR_SIZE, b3, y, w, h, sizeButtonText(Leviathan.config.armorScale));
+        this.armorButton = new GuiButton(BUTTON_ARMOR, b1, y, toggleW, h, armorButtonText());
+        this.armorBackgroundButton = new GuiButton(BUTTON_ARMOR_BG, b2, y, bgW, h, backgroundButtonText(Leviathan.config.armorBackgroundEnabled));
+        this.armorMinusButton = new GuiButton(BUTTON_ARMOR_MINUS, bMinus, y, smallW, h, "-");
+        this.armorSizeButton = new GuiButton(BUTTON_ARMOR_SIZE, bSize, y, sizeW, h, sizeButtonText(Leviathan.config.armorScale));
+        this.armorPlusButton = new GuiButton(BUTTON_ARMOR_PLUS, bPlus, y, smallW, h, "+");
         y += row + 6;
 
         // One feature/control on a row = left; two = left/right.
         this.buttonList.add(this.fpsButton);
         this.buttonList.add(this.fpsBackgroundButton);
+        this.buttonList.add(this.fpsMinusButton);
         this.buttonList.add(this.fpsSizeButton);
+        this.buttonList.add(this.fpsPlusButton);
+
         this.buttonList.add(this.cpsButton);
         this.buttonList.add(this.cpsBackgroundButton);
+        this.buttonList.add(this.cpsMinusButton);
         this.buttonList.add(this.cpsSizeButton);
+        this.buttonList.add(this.cpsPlusButton);
+
         this.buttonList.add(this.pingButton);
         this.buttonList.add(this.pingBackgroundButton);
+        this.buttonList.add(this.pingMinusButton);
         this.buttonList.add(this.pingSizeButton);
+        this.buttonList.add(this.pingPlusButton);
+
         this.buttonList.add(this.effectsButton);
         this.buttonList.add(this.effectsBackgroundButton);
+        this.buttonList.add(this.effectsMinusButton);
         this.buttonList.add(this.effectsSizeButton);
+        this.buttonList.add(this.effectsPlusButton);
+
         this.buttonList.add(this.armorButton);
         this.buttonList.add(this.armorBackgroundButton);
+        this.buttonList.add(this.armorMinusButton);
         this.buttonList.add(this.armorSizeButton);
+        this.buttonList.add(this.armorPlusButton);
 
         this.buttonList.add(new GuiButton(BUTTON_RESET, left, y, 150, 20, "Reset Positions"));
         this.buttonList.add(new GuiButton(BUTTON_AUTHOR, right, y, 150, 20, "Author"));
@@ -288,21 +337,40 @@ public class GuiLeviathanConfig extends GuiScreen {
         } else if (button == this.pingBackgroundButton) {
             config.pingBackgroundEnabled = !config.pingBackgroundEnabled;
             this.pingBackgroundButton.displayString = backgroundButtonText(config.pingBackgroundEnabled);
-        } else if (button == this.fpsSizeButton) {
-            config.fpsScale = nextSize(config.fpsScale);
+        } else if (button == this.fpsMinusButton) {
+            config.fpsScale = stepSize(config.fpsScale, -1);
             this.fpsSizeButton.displayString = sizeButtonText(config.fpsScale);
-        } else if (button == this.cpsSizeButton) {
-            config.cpsScale = nextSize(config.cpsScale);
+        } else if (button == this.fpsPlusButton) {
+            config.fpsScale = stepSize(config.fpsScale, 1);
+            this.fpsSizeButton.displayString = sizeButtonText(config.fpsScale);
+        } else if (button == this.cpsMinusButton) {
+            config.cpsScale = stepSize(config.cpsScale, -1);
             this.cpsSizeButton.displayString = sizeButtonText(config.cpsScale);
-        } else if (button == this.pingSizeButton) {
-            config.pingScale = nextSize(config.pingScale);
+        } else if (button == this.cpsPlusButton) {
+            config.cpsScale = stepSize(config.cpsScale, 1);
+            this.cpsSizeButton.displayString = sizeButtonText(config.cpsScale);
+        } else if (button == this.pingMinusButton) {
+            config.pingScale = stepSize(config.pingScale, -1);
             this.pingSizeButton.displayString = sizeButtonText(config.pingScale);
-        } else if (button == this.effectsSizeButton) {
-            config.effectsScale = nextSize(config.effectsScale);
+        } else if (button == this.pingPlusButton) {
+            config.pingScale = stepSize(config.pingScale, 1);
+            this.pingSizeButton.displayString = sizeButtonText(config.pingScale);
+        } else if (button == this.effectsMinusButton) {
+            config.effectsScale = stepSize(config.effectsScale, -1);
             this.effectsSizeButton.displayString = sizeButtonText(config.effectsScale);
-        } else if (button == this.armorSizeButton) {
-            config.armorScale = nextSize(config.armorScale);
+        } else if (button == this.effectsPlusButton) {
+            config.effectsScale = stepSize(config.effectsScale, 1);
+            this.effectsSizeButton.displayString = sizeButtonText(config.effectsScale);
+        } else if (button == this.armorMinusButton) {
+            config.armorScale = stepSize(config.armorScale, -1);
             this.armorSizeButton.displayString = sizeButtonText(config.armorScale);
+        } else if (button == this.armorPlusButton) {
+            config.armorScale = stepSize(config.armorScale, 1);
+            this.armorSizeButton.displayString = sizeButtonText(config.armorScale);
+        } else if (button == this.fpsSizeButton || button == this.cpsSizeButton || button == this.pingSizeButton
+                || button == this.effectsSizeButton || button == this.armorSizeButton) {
+            // Size is controlled by +/- buttons.
+            return;
         } else if (button.id == BUTTON_RESET) {
             config.resetPositions();
             this.syncSizeButtons();
@@ -412,7 +480,7 @@ public class GuiLeviathanConfig extends GuiScreen {
     }
 
     private List<HudBox.Line> previewArmor() {
-        List<HudBox.Line> lines = HudContent.armorLines(this.mc);
+        List<HudBox.Line> lines = HudContent.armorPreviewLines(this.mc);
         return lines.isEmpty() ? HudContent.sampleArmorLines() : lines;
     }
 
@@ -468,24 +536,28 @@ public class GuiLeviathanConfig extends GuiScreen {
         return new Rect(x, y, w, h);
     }
 
-    private static float nextSize(float current) {
+    private static float stepSize(float current, int direction) {
+        int index = closestSizeIndex(current);
+        int next = Math.max(0, Math.min(SIZE_STEPS.length - 1, index + direction));
+        return SIZE_STEPS[next];
+    }
+
+    private static int closestSizeIndex(float current) {
+        int bestIndex = 0;
+        float bestDistance = Float.MAX_VALUE;
         for (int i = 0; i < SIZE_STEPS.length; i++) {
-            if (Math.abs(current - SIZE_STEPS[i]) < 0.01F) {
-                return SIZE_STEPS[(i + 1) % SIZE_STEPS.length];
+            float distance = Math.abs(current - SIZE_STEPS[i]);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestIndex = i;
             }
         }
-        // Snap unknown/legacy values to the next step up.
-        for (float step : SIZE_STEPS) {
-            if (step > current + 0.01F) {
-                return step;
-            }
-        }
-        return SIZE_STEPS[0];
+        return bestIndex;
     }
 
     private static String sizeButtonText(float scale) {
         int percent = Math.round(scale * 100.0F);
-        return "Size " + percent + "%";
+        return percent + "%";
     }
 
     private String fpsButtonText() {

@@ -48,16 +48,24 @@ public class HudOverlay {
         if (mc.thePlayer == null) {
             return 0;
         }
+        if (mc.isSingleplayer()) {
+            return 0;
+        }
+
         NetHandlerPlayClient handler = mc.getNetHandler();
         if (handler != null) {
             NetworkPlayerInfo info = handler.getPlayerInfo(mc.thePlayer.getUniqueID());
             if (info != null) {
-                return Math.max(0, info.getResponseTime());
+                int responseTime = info.getResponseTime();
+                if (responseTime > 0) {
+                    return responseTime;
+                }
             }
         }
+
         ServerData serverData = mc.getCurrentServerData();
-        if (serverData != null) {
-            return (int) Math.max(0L, serverData.pingToServer);
+        if (serverData != null && serverData.pingToServer > 0) {
+            return (int) serverData.pingToServer;
         }
         return 0;
     }

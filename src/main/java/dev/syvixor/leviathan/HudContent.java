@@ -52,6 +52,25 @@ public final class HudContent {
     }
 
     public static List<HudBox.Line> armorLines(Minecraft mc) {
+        return armorLines(mc, false);
+    }
+
+    /** Preview version used by config GUI: hides enchant glint for clarity. */
+    public static List<HudBox.Line> armorPreviewLines(Minecraft mc) {
+        return armorLines(mc, true);
+    }
+
+    /** Shown in the config screen when the player wears no armor. */
+    public static List<HudBox.Line> sampleArmorLines() {
+        List<HudBox.Line> lines = new ArrayList<HudBox.Line>();
+        lines.add(HudBox.Line.withDurability(363, 363, new ItemStack(Items.diamond_helmet)));
+        lines.add(HudBox.Line.withDurability(250, 528, damagedSample(Items.diamond_chestplate, 278)));
+        lines.add(HudBox.Line.withDurability(200, 495, damagedSample(Items.diamond_leggings, 295)));
+        lines.add(HudBox.Line.withDurability(35, 429, damagedSample(Items.diamond_boots, 394)));
+        return lines;
+    }
+
+    private static List<HudBox.Line> armorLines(Minecraft mc, boolean hideEnchantments) {
         List<HudBox.Line> lines = new ArrayList<HudBox.Line>();
         EntityPlayer player = mc.thePlayer;
         if (player == null) {
@@ -66,12 +85,38 @@ public final class HudContent {
             }
 
             int maxDamage = stack.getMaxDamage();
-            String value = maxDamage > 0
-                    ? (maxDamage - stack.getItemDamage()) + "/" + maxDamage
-                    : "-";
-            lines.add(HudBox.Line.withItem(value, stack));
+            ItemStack displayStack = hideEnchantments ? stripEnchantments(stack) : stack;
+            if (maxDamage > 0) {
+                int current = Math.max(0, maxDamage - stack.getItemDamage());
+                lines.add(HudBox.Line.withDurability(current, maxDamage, displayStack));
+            } else {
+                lines.add(HudBox.Line.withItem("-", displayStack));
+            }
         }
         return lines;
+    }
+
+    private static ItemStack damagedSample(net.minecraft.item.Item item, int damage) {
+        ItemStack stack = new ItemStack(item);
+        if (damage > 0) {
+            stack.setItemDamage(damage);
+        }
+        return stack;
+    }
+
+    private static ItemStack stripEnchantments(ItemStack stack) {
+        if (stack == null || !stack.isItemEnchanted()) {
+            return stack;
+        }
+        ItemStack copy = stack.copy();
+        if (copy.hasTagCompound()) {
+            copy.getTagCompound().removeTag("ench");
+            // Clean up empty compound so it renders as a normal item.
+            if (copy.getTagCompound().hasNoTags()) {
+                copy.setTagCompound(null);
+            }
+        }
+        return copy;
     }
 
     /** Shown in the config screen when the player has no active effects. */
@@ -88,23 +133,7 @@ public final class HudContent {
         return lines;
     }
 
-    /** Shown in the config screen when the player wears no armor. */
-    public static List<HudBox.Line> sampleArmorLines() {
-        List<HudBox.Line> lines = new ArrayList<HudBox.Line>();
-        lines.add(HudBox.Line.withItem("363/363", damagedSample(Items.diamond_helmet, 0)));
-        lines.add(HudBox.Line.withItem("264/528", damagedSample(Items.diamond_chestplate, 264)));
-        lines.add(HudBox.Line.withItem("495/495", damagedSample(Items.diamond_leggings, 0)));
-        lines.add(HudBox.Line.withItem("120/429", damagedSample(Items.diamond_boots, 309)));
-        return lines;
-    }
 
-    private static ItemStack damagedSample(net.minecraft.item.Item item, int damage) {
-        ItemStack stack = new ItemStack(item);
-        if (damage > 0) {
-            stack.setItemDamage(damage);
-        }
-        return stack;
-    }
 
     private static String effectLabel(PotionEffect effect) {
         String name = I18n.format(effect.getEffectName());

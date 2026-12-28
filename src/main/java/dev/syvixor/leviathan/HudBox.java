@@ -54,32 +54,46 @@ public final class HudBox {
         private final ItemStack itemIcon;
         private final PotionEffect effectIcon;
         private final boolean stacked;
+        private final int durabilityCurrent;
+        private final int durabilityMax;
 
-        private Line(String label, String value, ItemStack itemIcon, PotionEffect effectIcon, boolean stacked) {
+        private Line(String label, String value, ItemStack itemIcon, PotionEffect effectIcon,
+                     boolean stacked, int durabilityCurrent, int durabilityMax) {
             this.label = label;
             this.value = value;
             this.itemIcon = itemIcon;
             this.effectIcon = effectIcon;
             this.stacked = stacked;
+            this.durabilityCurrent = durabilityCurrent;
+            this.durabilityMax = durabilityMax;
         }
 
         /** A plain text-only row. */
         public Line(String label, String value) {
-            this(label, value, null, null, false);
+            this(label, value, null, null, false, -1, -1);
         }
 
         /** A row with an armor / item icon on the left and a single value beside it. */
         public static Line withItem(String value, ItemStack itemIcon) {
-            return new Line("", value, itemIcon, null, false);
+            return new Line("", value, itemIcon, null, false, -1, -1);
+        }
+
+        /** A row with an armor icon and colored current durability / max durability. */
+        public static Line withDurability(int current, int max, ItemStack itemIcon) {
+            return new Line("", current + "/" + max, itemIcon, null, false, current, max);
         }
 
         /** A row with the effect icon on the left, name on top, duration below. */
         public static Line withEffect(String name, String duration, PotionEffect effectIcon) {
-            return new Line(name, duration, null, effectIcon, true);
+            return new Line(name, duration, null, effectIcon, true, -1, -1);
         }
 
         boolean hasLabel() {
             return !this.label.isEmpty();
+        }
+
+        boolean hasDurability() {
+            return this.durabilityMax > 0;
         }
 
         int iconSize() {
@@ -205,6 +219,7 @@ public final class HudBox {
             if (icon > 0) {
                 int iconY = rowY + (rowHeight - icon) / 2;
                 if (line.itemIcon != null) {
+                    // Keep 16px icon at top, durability bar sits below it.
                     drawItemIcon(line.itemIcon, leftX, iconY);
                 } else {
                     drawEffectIcon(line.effectIcon, leftX, iconY);
@@ -220,6 +235,9 @@ public final class HudBox {
             } else if (line.hasLabel()) {
                 int textY = rowY + (rowHeight - font.FONT_HEIGHT + 1) / 2;
                 drawLine(font, line.label, line.value, textX, textY);
+            } else if (line.hasDurability()) {
+                int textY = rowY + (rowHeight - font.FONT_HEIGHT + 1) / 2;
+                drawDurabilityValue(font, line.durabilityCurrent, line.durabilityMax, textX, textY);
             } else {
                 int textY = rowY + (rowHeight - font.FONT_HEIGHT + 1) / 2;
                 font.drawStringWithShadow(line.value, textX, textY, VALUE_COLOR);
@@ -242,6 +260,27 @@ public final class HudBox {
         font.drawStringWithShadow(value, x + font.getStringWidth(label + " "), y, VALUE_COLOR);
     }
 
+    private static void drawDurabilityValue(FontRenderer font, int current, int max, int x, int y) {
+        String currentText = String.valueOf(current);
+        String maxText = "/" + max;
+        font.drawStringWithShadow(currentText, x, y, durabilityColor(current, max));
+        font.drawStringWithShadow(maxText, x + font.getStringWidth(currentText), y, VALUE_COLOR);
+    }
+
+    private static int durabilityColor(int current, int max) {
+        if (max <= 0) {
+            return VALUE_COLOR;
+        }
+        double ratio = current / (double) max;
+        if (ratio < 0.10D) {
+            return 0xFF5555; // red
+        }
+        if (ratio < 0.50D) {
+            return 0xFFAA00; // orange
+        }
+        return 0x55FF55; // green
+    }
+
     private static void drawItemIcon(ItemStack stack, int x, int y) {
         Minecraft mc = Minecraft.getMinecraft();
         RenderItem renderItem = mc.getRenderItem();
@@ -252,40 +291,8 @@ public final class HudBox {
         RenderHelper.enableGUIStandardItemLighting();
         renderItem.renderItemAndEffectIntoGUI(stack, x, y);
         RenderHelper.disableStandardItemLighting();
-        drawDurabilityBar(stack, x, y);
 
         renderItem.zLevel = previousZLevel;
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-    }
-
-    private static void drawDurabilityBar(ItemStack stack, int x, int y) {
-        if (stack == null || !stack.isItemStackDamageable()) {
-            return;
-        }
-        int maxDamage = stack.getMaxDamage();
-        if (maxDamage <= 0) {
-            return;
-        }
-        int damage = stack.getItemDamage();
-        if (damage <= 0) {
-            return;
-        }
-
-        double health = (maxDamage - damage) / (double) maxDamage;
-        int barWidth = (int) Math.round(13.0D * health);
-        int barColor = getDurabilityColor(health);
-
-        GlStateManager.disableLighting();
-        GlStateManager.disableDepth();
-        GlStateManager.disableTexture2D();
-        GlStateManager.disableAlpha();
-        GlStateManager.disableBlend();
-        // Vanilla-like durability bar, centered under the 16px icon.
-        int barX = x + 1;
-        Gui.drawRect(barX, y + 13, barX + 13, y + 15, 0xFF000000);
-        Gui.drawRect(barX, y + 13, barX + barWidth, y + 14, barColor);
-        GlStateManager.enableAlpha();
-        GlStateManager.enableTexture2D();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
